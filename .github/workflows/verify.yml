@@ -1,0 +1,55 @@
+name: ORVIL public SQL check
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    container: rust:1-bookworm
+    env:
+      STOOLAP_GIT_COMMIT: 02009fa1aabb7b520f1bbedcd7e2869c748b4bb9
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+    steps:
+      - name: Fetch fixed Apache-2.0 source
+        run: |
+          set -eu
+          git init engine
+          cd engine
+          git fetch --depth=1 https://github.com/stoolap/stoolap.git "$STOOLAP_GIT_COMMIT"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$STOOLAP_GIT_COMMIT"
+          grep -q 'Apache License' LICENSE
+          rustc --version
+      - name: Compile a public compatibility probe
+        working-directory: engine
+        run: |
+          set -eu
+          cat > tests/orvil_public.rs <<'RUST'
+          use stoolap::Database;
+          #[test]
+          fn split_part_contract() {
+              let db = Database::open("memory://orvil_public").unwrap();
+              let sql = |n: i32| db.query_one::<String, _>(&format!("SELECT SPLIT_PART('cababaX', 'aba', {})", n), ());
+              assert_eq!(sql(1).unwrap(), "c");
+              assert_eq!(sql(2).unwrap(), "baX");
+              let message = sql(-1).unwrap_err().to_string().to_lowercase();
+              assert!(message.contains("split_part position"), "{message}");
+          }
+          RUST
+          cargo test --locked --no-default-features --test orvil_public --no-run -j 2
+      - name: Repeat the unmodified SQL baseline six times
+        working-directory: engine
+        run: |
+          set -eu
+          for round in 1 2 3 4 5 6; do
+            echo "Public baseline $round of 6"
+            cargo test --frozen --no-default-features --test orvil_public -- --exact split_part_contract > /tmp/probe.log
+            cat /tmp/probe.log
+            grep -q '1 passed; 0 failed' /tmp/probe.log
+          done
+          echo '6/6 public baseline checks. The upstream revision rejects negative indices. No model scoring.' >> "$GITHUB_STEP_SUMMARY"
