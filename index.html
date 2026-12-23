@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORVIL Studios · SQL evaluation pilot</title>
+<meta name="description" content="A reproducible coding-agent evaluation pilot. See how two test suites distinguish correct fixes from convincing partial patches.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#142d28;font:16px/1.55 system-ui,sans-serif}main,nav,footer{width:min(1110px,90%);margin:auto}
+nav,footer,.line,.tabs{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}nav{padding:25px 0;border-bottom:1px solid #cbd4cd}
+.brand{display:flex;align-items:center;font-size:18px;font-weight:800;letter-spacing:-.04em;gap:10px}.brand small,code,.eyebrow,.meta,output{font:12px/1.6 ui-monospace,monospace;letter-spacing:.05em}
+a{color:inherit;text-underline-offset:4px}nav a{font-size:14px;text-decoration:none}.hero,.split{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:6%;padding:66px 0}
+h1,h2,h3,p{margin:0 0 18px}h1{font-size:clamp(46px,5.3vw,75px);letter-spacing:-.066em;line-height:1.02;font-weight:630}h2{font-size:clamp(28px,3.6vw,44px);line-height:1.1;letter-spacing:-.05em}h3{font-size:21px;letter-spacing:-.03em}p{color:#48605a;max-width:65ch}.eyebrow{font-weight:700;color:#0a6c51;letter-spacing:.12em;text-transform:uppercase;margin-bottom:16px}
+.btn,button{display:inline-flex;text-decoration:none;cursor:pointer;background:#143d35;color:white;border:0;padding:13px 19px;border-radius:9px;font:600 14px system-ui;align-items:center;justify-content:center}
+.btn:hover,button:hover{filter:brightness(1.15)}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin-top:24px}.actions a{font-size:14px}
+.lab{background:#102f2a;color:#f9fff8;border-radius:20px;padding:clamp(21px,3.5vw,38px);box-shadow:0 16px 40px #0a281516;overflow:hidden}.lab code{color:#c1ec86;letter-spacing:0;font-size:clamp(11px,1.35vw,15px);display:block;background:#09231f;padding:14px;border-radius:8px;overflow-wrap:anywhere}.lab p{color:#b6cfc5;font-size:14px}.lab .meta{color:#c8f69a}.lab .line{margin-bottom:18px}
+.sample{display:flex;gap:2px;align-items:center;justify-content:center;padding:24px 0;font:clamp(26px,3.5vw,39px) ui-monospace,monospace}.sample span{padding:4px 10px}.sep{color:#91b8ae;border:1px dashed #6e9489;border-radius:8px}.hit{color:#102f2a;background:#c1ec86;border-radius:8px}.lab button{padding:8px 11px;background:#20483e;color:#d1e2db;border:1px solid #50756c}.lab button[aria-pressed=true]{color:#0d322b;background:#c1ec86;border-color:#c1ec86}
+.lab p:last-child{min-height:44px;margin:16px 0 0}.proof{border-block:1px solid #cbd4cd;padding:42px 0}.proof .line{align-items:baseline}
+.table{border-spacing:0;width:100%;margin:16px 0 22px;text-align:right;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:15px 8px;border-bottom:1px solid #d5dfd8}th{font-weight:530;color:#48605a;font-size:13px}td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child{font-weight:650}.meter{display:inline-block;width:100px;height:8px;border-radius:4px;background:#dce3da;margin-right:10px;overflow:hidden}.meter i{display:block;height:100%;background:#d88949}.ok,.ok i{color:#097653}.ok i{background:#188967}.note{font-size:14px}.meta{color:#48605a}details summary{cursor:pointer;font-weight:600}details p{margin:12px 0}
+.split{align-items:start}.tabs{justify-content:flex-start;gap:6px}.tabs button{background:#e1e8e0;color:#184438}.tabs [aria-selected=true]{background:#143d35;color:white}form{background:white;border:1px solid #d8e2db;padding:26px;border-radius:18px}
+label{display:block;margin-bottom:13px;font-size:14px;font-weight:600}input,textarea{display:block;width:100%;font:inherit;font-weight:400;padding:10px;background:#f6f8f6;color:#122820;border:1px solid #c7d5d0;border-radius:7px;margin-top:5px}textarea{resize:vertical;min-height:90px}input[type=checkbox]{display:inline;width:auto}output{display:block;margin-top:12px}footer{border-top:1px solid #cbd4cd;padding:25px 0 42px}svg{display:block}
+@media(max-width:830px){.hero,.split{grid-template-columns:1fr;gap:30px;padding:40px 0}.meter{display:none}nav .line{gap:12px}td,th{font-size:13px;padding:10px 4px}form{padding:20px}.lab .line{gap:9px}}@media(max-width:470px){.table th:nth-child(3),.table td:nth-child(3){display:none}.brand small{display:none}nav{gap:10px}nav a{font-size:13px}.table td{font-size:12px}}
+</style></head>
+<body><nav><div class="brand"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" fill="#133e34" rx="10"/><circle cx="18" cy="18" r="10" stroke="#bcea88" stroke-width="5" fill="none"/><path d="M16 18l4 4 10-12" fill="none" stroke="#fff" stroke-width="3"/></svg>ORVIL STUDIOS <small>/ EVAL LAB</small></div><div class="line"><a href="#results">Results</a><a href="#brief">Start a pilot</a><a href="https://github.com/CodeWithJainendra/orvil-sql-eval">GitHub ↗</a></div></nav>
+<main>
+<section class="hero"><div><div class="eyebrow">Coding agent evaluations · Pilot 01</div><h1>164 checks passed.<br>Would you ship it?</h1><p>A SQL fix looked convincing until a separator overlapped itself. See how two test suites caught a subtle error and accepted two different correct fixes.</p><div class="actions"><a class="btn" href="#results">Compare five builds ↓</a><a href="#brief">Plan an evaluation</a></div></div>
+<div class="lab"><div class="line"><span class="meta">01 / INTERACTIVE EXAMPLE</span><span class="meta">SPLIT_PART</span></div><code>SELECT SPLIT_PART('cababaX', 'aba', -1)</code>
+<div class="sample" id="fields" aria-live="polite"><span>c</span><span class="sep">aba</span><span class="hit">baX</span></div>
+<div class="line"><div class="tabs"><button type="button" aria-pressed="true" id="good">Count fields</button><button type="button" aria-pressed="false" id="bad">Reverse split</button></div><b id="ans">→ baX</b></div><p id="explain">Split from the left first. The last field is baX. The dashed box marks the separator.</p></div></section>
+<section id="results" class="proof"><div class="eyebrow">Measured locally · Stoolap · Rust</div><div class="line"><h2>One task, five implementations</h2><a class="note" href="https://github.com/CodeWithJainendra/orvil-sql-eval/actions/workflows/verify.yml">Public Docker baseline ↗</a></div>
+<p>Count SQL fields from the right while keeping existing behavior intact. Each build ran 35 authored checks and 144 independent checks in six shuffled rounds.</p>
+<table class="table"><thead><tr><th>Build</th><th>Authored</th><th>Independent</th><th>Passed</th><th>Missed</th></tr></thead><tbody><tr class=""><td>Upstream</td><td>15/35</td><td>54/144</td><td><span class="meter"><i style="width:38.5%"></i></span>69/179</td><td>110</td></tr>
+<tr class=""><td>Reverse split</td><td>32/35</td><td>132/144</td><td><span class="meter"><i style="width:91.6%"></i></span>164/179</td><td>15</td></tr>
+<tr class=""><td>Last field only</td><td>26/35</td><td>94/144</td><td><span class="meter"><i style="width:67.0%"></i></span>120/179</td><td>59</td></tr>
+<tr class="ok"><td>Valid alternative</td><td>35/35</td><td>144/144</td><td><span class="meter"><i style="width:100.0%"></i></span>179/179</td><td>0</td></tr>
+<tr class="ok"><td>Reference fix</td><td>35/35</td><td>144/144</td><td><span class="meter"><i style="width:100.0%"></i></span>179/179</td><td>0</td></tr></tbody></table>
+<p class="note">Each row counts one round. All six rounds agreed. These were prepared code changes. No AI model was scored.</p>
+<details><summary>What was verified?</summary><p class="note">The upstream version preserved all 69 compatibility checks and failed all 110 new checks. Each round used fresh processes for each suite and mode. The public workflow separately checks the unmodified database using a small public example. Private tests and solutions stay with the operator.</p><p class="note"><a href="https://github.com/stoolap/stoolap/tree/02009fa1aabb7b520f1bbedcd7e2869c748b4bb9">Stoolap 02009fa1aa ↗</a> · Apache-2.0 · 267,640 nonblank lines across 237 filtered source files, including comments.</p></details></section>
+<section class="split" id="brief"><div><div class="eyebrow">Work with ORVIL</div><h2 id="heading">Compare two agent versions</h2><p id="info">Describe a real failure and the two versions you want to compare. A reviewer can use this brief to plan a controlled evaluation.</p>
+<div class="tabs" role="tablist" aria-label="Choose a brief"><button id="client" role="tab" aria-selected="true">Client pilot</button><button id="contributor" role="tab" aria-selected="false">Contributor idea</button></div>
+<p class="note" style="margin-top:20px">This form creates a JSON file on your device. Share it privately with your ORVIL contact. Nothing is sent automatically. Keep names, emails and private briefs out of public GitHub issues.</p></div>
+<form id="form"><h3 id="title">Evaluation brief</h3><label>Your name<input required maxlength="180" name="name" autocomplete="name"></label><label>Contact email<input type="email" required maxlength="180" name="email" autocomplete="email"></label>
+<label>Project title<input name="title" required maxlength="180"></label>
+<div id="versions"><label>Current agent version<input name="baseline" required maxlength="180"></label><label>New agent version<input name="candidate" required maxlength="180"></label></div>
+<div id="repo" hidden><label>Public GitHub or GitLab repository<input name="repository" type="url" placeholder="https://github.com/owner/project" maxlength="180" disabled required></label><label>Commit hash<input name="commit" required disabled pattern="[a-f0-9]{40}" maxlength="40" placeholder="40 lowercase hexadecimal characters"></label><label>Source license<input name="license" required disabled maxlength="180"></label></div>
+<label>What should happen, and what goes wrong?<textarea name="details" required minlength="30" maxlength="3200" placeholder="Explain the expected behavior in at least 30 characters. Omit sensitive code, tokens and customer data."></textarea></label><label><input type="checkbox" required name="consent"> I have permission to share this brief for review.</label><button>Download private brief ↓</button><output id="status" role="status"></output></form></section>
+</main><footer class="meta"><span>ORVIL Studios Private Limited · Evaluation pilot 01</span><a href="#results">Back to the results ↑</a></footer>
+<script>
+const el=id=>document.getElementById(id);
+function example(reverse){
+ el('good').setAttribute('aria-pressed',!reverse);el('bad').setAttribute('aria-pressed',reverse);
+ el('fields').innerHTML=reverse?'<span>cab</span><span class="sep">aba</span><span class="hit">X</span>':'<span>c</span><span class="sep">aba</span><span class="hit">baX</span>';
+ el('ans').textContent=reverse?'→ X':'→ baX';
+ el('explain').textContent=reverse?'Searching backward matches the other aba. It changes the boundary and loses two characters.':'Split from the left first. The last field is baX. The dashed box marks the separator.';
+}
+el('good').onclick=()=>example(false);el('bad').onclick=()=>example(true);
+let role='client';
+function choose(contrib){
+ role=contrib?'contributor':'client';
+ for(const id of ['client','contributor'])el(id).setAttribute('aria-selected',id===role);
+ for(const id of ['repo','versions']){const group=el(id);group.hidden=(id==='repo')!==contrib;for(const field of group.querySelectorAll('input'))field.disabled=group.hidden}
+ el('heading').textContent=contrib?'Propose a coding task':'Compare two agent versions';
+ el('info').textContent=contrib?'Choose a licensed public repository, pin the commit and describe a reproducible problem. A reviewer will need to confirm scope and permission before work starts.':'Describe a real failure and the two versions you want to compare. A reviewer can use this brief to plan a controlled evaluation.';
+ el('title').textContent=contrib?'Contributor brief':'Evaluation brief';el('status').textContent='';
+}
+el('client').onclick=()=>choose(false);el('contributor').onclick=()=>choose(true);
+el('form').onsubmit=e=>{
+ e.preventDefault();const status=el('status');const doc={schema:'orvil.brief/1',role};
+ for(const [key,value] of new FormData(e.currentTarget))doc[key]=value.trim();
+ doc.consent=e.currentTarget.elements.consent.checked;
+ if(Object.values(doc).some(x=>!x)||doc.details.length<30||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(doc.email)){status.textContent='Check the email and required fields, including 30 characters of detail.';return}
+ if(role==='client'&&doc.baseline.toLowerCase()===doc.candidate.toLowerCase()){status.textContent='Use two distinct versions.';return}
+ if(role==='contributor'&&!/^https:\/\/(github\.com|gitlab\.com)\/[\w.-]+\/[\w.-]+$/.test(doc.repository)){status.textContent='Enter the public repository URL without a trailing slash.';return}
+ const data=new Blob([JSON.stringify(doc,null,2)],{type:'application/json'});if(data.size>24000){status.textContent='Please shorten your brief.';return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download='orvil-'+role+'-brief.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ status.textContent='Download requested. Your brief stays on this device until you share it privately.';
+};
+</script></body></html>
